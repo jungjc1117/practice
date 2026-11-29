@@ -2,180 +2,1074 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>키움증권 당일 데이터 단일 통합 JSON 다운로드</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Kiwoom 프로그램·투자자·거래량 순위 및 종목 분석 대시보드</title>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+      :root {
+        --base-font-size: 10px;
+      }
+
       body {
-        font-family:
-          "Inter",
-          -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
+        font-family: Arial, sans-serif;
+        padding: 4px;
+        background-color: #f4f4f4;
+        margin: 0;
+        font-size: var(--base-font-size);
+      }
+      .container {
+        width: 100%;
+        max-width: 1000px;
+        box-sizing: border-box;
+        margin: 0 auto 8px auto;
+        background: white;
+        padding: 8px;
+        border-radius: 4px;
+        box-shadow: 0 0 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .market-title {
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #2c3e50;
+        border-left: 3px solid #3498db;
+        padding-left: 6px;
+        margin-bottom: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .stock-rate-summary {
+        font-size: 0.9em;
+        font-weight: 600;
+      }
+      .rate-up {
+        color: #d63031;
+      }
+      .rate-down {
+        color: #0984e3;
+      }
+      .rate-flat {
+        color: #555555;
+      }
+
+      /* 교집합 합집합 결과 테이블 영역 */
+      #intersection-union-box {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        border-radius: 4px;
+        padding: 6px;
+        margin-bottom: 8px;
+      }
+      .union-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+      }
+      .union-title {
+        font-size: 0.98em;
+        font-weight: bold;
+        color: #1e293b;
+      }
+      .union-meta {
+        font-size: 0.85em;
+        color: #64748b;
+      }
+      .union-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        max-height: 220px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+      }
+      .union-table {
+        width: max-content;
+        min-width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+      }
+      .union-table th,
+      .union-table td {
+        padding: 4px 6px;
+        white-space: nowrap;
+        word-break: keep-all;
+        border-bottom: 1px solid #eee;
+        border-right: 1px solid #f1f5f9;
+        font-size: 0.9em;
+      }
+
+      /* 통합 프로그램 차트 박스 */
+      #program-charts-box {
+        border: 1px solid #e3e8ee;
+        background: #fcfcfd;
+        border-radius: 4px;
+        padding: 6px;
+        margin-bottom: 8px;
+      }
+      .program-box-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .program-box-title {
+        font-size: 0.98em;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+      .fetch-btn {
+        background-color: #0984e3;
+        color: #fff;
+        border: none;
+        border-radius: 3px;
+        padding: 4px 10px;
+        font-size: 0.9em;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .fetch-btn:hover:not(:disabled) {
+        background-color: #0773c5;
+      }
+      .fetch-btn:disabled {
+        background-color: #a0aec0;
+        cursor: not-allowed;
+      }
+      .program-charts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .section-sub-title {
+        font-size: 0.95em;
+        font-weight: bold;
+        color: #34495e;
+        margin: 10px 0 4px 0;
+        padding-left: 4px;
+        border-left: 2px solid #0984e3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .section-sub-title label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .rank-checkbox {
+        width: 13px;
+        height: 13px;
+        cursor: pointer;
+        margin: 0;
+        flex-shrink: 0;
+      }
+
+      .chart-box {
+        margin-bottom: 2px;
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85em;
+        color: #555;
+        margin-bottom: 2px;
+      }
+      .chart-sub-label {
+        font-weight: bold;
+        color: #2c3e50;
+      }
+      .chart-legend {
+        display: flex;
+        gap: 6px;
+      }
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .legend-dot {
+        width: 8px;
+        height: 2px;
+        display: inline-block;
+      }
+
+      .charts-grid {
+        display: flex;
+        gap: 8px;
+      }
+      .chart-container-full {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .chart-wrapper {
+        width: 100%;
+        height: 75px;
+        background: #fafafa;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        position: relative;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin-bottom: 6px;
+        max-height: 240px;
+        overflow-y: auto;
+        border: 1px solid #f0f0f0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1em;
+        background: #fff;
+        table-layout: fixed;
+      }
+
+      th,
+      td {
+        padding: 4px 2px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+        word-break: break-all;
+        font-size: 0.92em;
+      }
+
+      .rank-table-3 th:nth-child(1),
+      .rank-table-3 td:nth-child(1) {
+        width: 42%;
+        padding-left: 4px;
+      }
+      .rank-table-3 th:nth-child(2),
+      .rank-table-3 td:nth-child(2) {
+        width: 28%;
+        text-align: center;
+      }
+      .rank-table-3 th:nth-child(3),
+      .rank-table-3 td:nth-child(3) {
+        width: 30%;
+        text-align: right;
+        padding-right: 4px;
+      }
+
+      .rank-table-4 th:nth-child(1),
+      .rank-table-4 td:nth-child(1) {
+        width: 34%;
+        padding-left: 4px;
+      }
+      .rank-table-4 th:nth-child(2),
+      .rank-table-4 td:nth-child(2) {
+        width: 18%;
+        text-align: center;
+      }
+      .rank-table-4 th:nth-child(3),
+      .rank-table-4 td:nth-child(3) {
+        width: 24%;
+        text-align: right;
+      }
+      .rank-table-4 th:nth-child(4),
+      .rank-table-4 td:nth-child(4) {
+        width: 24%;
+        text-align: right;
+        padding-right: 4px;
+      }
+
+      .rank-table tbody tr,
+      .union-table tbody tr {
+        cursor: pointer;
+        transition: background-color 0.15s;
+      }
+      .rank-table tbody tr:hover,
+      .union-table tbody tr:hover {
+        background-color: #f1f3f5;
+      }
+      .rank-table tbody tr.selected-row,
+      .union-table tbody tr.selected-row {
+        background-color: #e8f4fd !important;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        color: #555;
+        font-size: 0.92em;
+        border-bottom: 2px solid #dee2e6;
+        z-index: 1;
+      }
+      .loading {
+        text-align: center;
+        color: #888;
+        padding: 10px;
+        font-size: 0.95em;
+      }
+      .chart-loading,
+      .no-data {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #888;
+        font-size: 0.9em;
+        text-align: center;
+        width: 90%;
+      }
+      .table-empty {
+        text-align: center;
+        color: #888;
+        padding: 8px;
+        font-size: 0.9em;
+      }
+      .error {
+        color: #d63031;
+        text-align: center;
+        padding: 6px;
+        font-size: 0.9em;
+      }
+
+      .market-flex-container {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+      }
+      .market-section {
+        flex: 1;
+        min-width: 0;
+        margin-bottom: 4px;
+      }
+
+      @media (max-width: 600px) {
+        .market-flex-container {
+          flex-direction: row !important;
+          gap: 6px;
+        }
+        .market-section {
+          width: 50%;
+        }
+        .program-charts-grid {
+          grid-template-columns: 1fr;
+        }
+        .chart-wrapper {
+          height: 65px;
+        }
       }
     </style>
   </head>
-  <body
-    class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4"
-  >
-    <!-- Main Container -->
-    <div
-      class="max-w-xl w-full bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden"
-    >
-      <!-- Header -->
-      <div
-        class="bg-slate-800/80 p-6 border-b border-slate-700 flex items-center space-x-4"
-      >
-        <div
-          class="p-3 bg-red-600/20 border border-red-500/30 rounded-xl text-red-500"
-        >
-          <i data-lucide="layers" class="w-8 h-8"></i>
-        </div>
-        <div>
-          <h1 class="text-xl font-bold text-white">
-            키움증권 당일 데이터 단일 통합 추출기
-          </h1>
-          <p class="text-xs text-slate-400 mt-1">
-            대차거래 항목에만 _AL 부여 후 1개의 통합 JSON으로 추출
-          </p>
-        </div>
+  <body>
+    <div class="container">
+      <div class="market-title" id="analysis-title">
+        종목 분석 대시보드 (선택된 종목 없음)
       </div>
-
-      <!-- Main Content Body -->
-      <div class="p-6 space-y-6">
-        <!-- Execution Button -->
-        <div>
-          <button
-            id="runBtn"
-            onclick="executeUnifiedWorkflow()"
-            class="w-full py-4 px-6 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 active:scale-[0.99] text-white font-bold text-base rounded-xl shadow-lg shadow-red-900/30 transition-all flex items-center justify-center space-x-3 cursor-pointer"
-          >
-            <i data-lucide="download-cloud" class="w-5 h-5"></i>
-            <span>단일 통합 JSON 파일 다운로드</span>
-          </button>
-        </div>
-
-        <!-- Log / Status Box -->
-        <div
-          class="bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-xs text-slate-300"
-        >
-          <div
-            class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800"
-          >
-            <span
-              class="text-slate-400 font-semibold flex items-center space-x-2"
-            >
-              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
-              <span>실행 상태 로그</span>
-            </span>
-            <span
-              id="statusBadge"
-              class="px-2 py-0.5 text-[10px] rounded bg-slate-800 text-slate-400"
-              >대기 중</span
-            >
-          </div>
-          <div
-            id="logArea"
-            class="h-64 overflow-y-auto space-y-1.5 text-[11px] leading-relaxed"
-          >
-            <div class="text-slate-500">
-              버튼을 누르면 대차거래 종목코드에만 _AL을 덧붙인 후 4가지 수집
-              항목을 병합하여 단일 JSON으로 다운로드합니다.
+      <div class="charts-grid">
+        <div class="chart-container-full">
+          <div class="chart-wrapper" style="height: 105px">
+            <canvas id="stock-chart" width="1000" height="105"></canvas>
+            <div id="stock-msg" class="chart-loading">
+              순위를 클릭하면 차트가 로드됩니다.
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- JavaScript Logic -->
+    <!-- 체크박스 선택 테이블들의 stk_nm 교집합 + 열 합집합 테이블 -->
+    <div class="container" id="intersection-union-box">
+      <div class="union-header">
+        <span class="union-title">선택 테이블 교집합 종목 (열 합집합)</span>
+        <span class="union-meta" id="union-meta-info">체크된 테이블 없음</span>
+      </div>
+      <div id="intersection-union-output">
+        <div class="table-empty">
+          각 순위 테이블의 체크박스를 선택하면 공통 종목(stk_nm)과 각 테이블의
+          열이 합집합으로 표시됩니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- 코스피·코스닥 프로그램 차트(금액, 수량) 통합 div -->
+      <div id="program-charts-box">
+        <div class="program-box-header">
+          <span class="program-box-title"
+            >프로그램 매매 추이 차트 (코스피·코스닥 / 금액·수량)</span
+          >
+          <button type="button" id="btn-fetch-program-charts" class="fetch-btn">
+            프로그램 차트 조회
+          </button>
+        </div>
+
+        <div class="program-charts-grid">
+          <div id="div-kospi-prog-amt" class="chart-box">
+            <div class="chart-header">
+              <span class="chart-sub-label">코스피프로그램차트(금액)</span>
+              <div class="chart-legend">
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #e17055"></span
+                  >차익
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #0984e3"></span
+                  >비차익
+                </span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas
+                id="canvas-kospi-prog-amt"
+                width="480"
+                height="75"
+              ></canvas>
+              <div id="msg-kospi-prog-amt" class="chart-loading">
+                조회 버튼을 눌러주세요.
+              </div>
+            </div>
+          </div>
+
+          <div id="div-kospi-prog-qty" class="chart-box">
+            <div class="chart-header">
+              <span class="chart-sub-label">코스피프로그램차트(수량)</span>
+              <div class="chart-legend">
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #e17055"></span
+                  >차익
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #0984e3"></span
+                  >비차익
+                </span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas
+                id="canvas-kospi-prog-qty"
+                width="480"
+                height="75"
+              ></canvas>
+              <div id="msg-kospi-prog-qty" class="chart-loading">
+                조회 버튼을 눌러주세요.
+              </div>
+            </div>
+          </div>
+
+          <div id="div-kosdaq-prog-amt" class="chart-box">
+            <div class="chart-header">
+              <span class="chart-sub-label">코스닥프로그램차트(금액)</span>
+              <div class="chart-legend">
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #e17055"></span
+                  >차익
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #0984e3"></span
+                  >비차익
+                </span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas
+                id="canvas-kosdaq-prog-amt"
+                width="480"
+                height="75"
+              ></canvas>
+              <div id="msg-kosdaq-prog-amt" class="chart-loading">
+                조회 버튼을 눌러주세요.
+              </div>
+            </div>
+          </div>
+
+          <div id="div-kosdaq-prog-qty" class="chart-box">
+            <div class="chart-header">
+              <span class="chart-sub-label">코스닥프로그램차트(수량)</span>
+              <div class="chart-legend">
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #e17055"></span
+                  >차익
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #0984e3"></span
+                  >비차익
+                </span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas
+                id="canvas-kosdaq-prog-qty"
+                width="480"
+                height="75"
+              ></canvas>
+              <div id="msg-kosdaq-prog-qty" class="chart-loading">
+                조회 버튼을 눌러주세요.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="market-flex-container">
+        <!-- ================= 코스피 구역 ================= -->
+        <div class="market-section">
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 당일거래량상위 (거래대금순)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-vol-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-vol-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 당일거래량상위 (거래량순)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-vol-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-vol-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 프로그램 순매수 상위 (거래대금)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-prog-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-prog-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 프로그램 순매수 상위 (거래량)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-prog-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-prog-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 외국인 순매수 상위 (거래대금)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-for-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-for-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 외국인 순매수 상위 (거래량)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-for-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-for-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 기관 순매수 상위 (거래대금)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-org-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-org-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스피 기관 순매수 상위 (거래량)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kospi-org-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kospi-org-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+        </div>
+
+        <!-- ================= 코스닥 구역 ================= -->
+        <div class="market-section">
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 당일거래량상위 (거래대금순)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-vol-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-vol-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 당일거래량상위 (거래량순)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-vol-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-vol-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 프로그램 순매수 상위 (거래대금)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-prog-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-prog-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 프로그램 순매수 상위 (거래량)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-prog-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-prog-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 외국인 순매수 상위 (거래대금)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-for-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-for-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 외국인 순매수 상위 (거래량)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-for-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-for-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 기관 순매수 상위 (거래대금)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-org-amt-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-org-amt-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+
+          <div class="section-sub-title">
+            <label>
+              <span>코스닥 기관 순매수 상위 (거래량)</span>
+              <input
+                type="checkbox"
+                class="rank-checkbox"
+                data-rank-key="kosdaq-org-qty-rank"
+              />
+            </label>
+          </div>
+          <div id="kosdaq-org-qty-rank">
+            <div class="loading">로딩 중...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script>
-      lucide.createIcons();
+      const MOCK_HOST = "https://mockapi.kiwoom.com";
+      let isLoadingProgramCharts = false;
+
+      // =========================================================================
+      // 4개의 accessParams 설정 (각 카테고리별 appkey / secretkey 입력)
+      // =========================================================================
+      const ACCESS_CONFIGS = {
+        // 1. 프로그램 순매수 상위 (ka90003) 및 프로그램 매매 추이 차트 (ka90005)
+        program: {
+          grant_type: "client_credentials",
+          appkey: "hqOoWVrlLOEyJnU6eBgLLpoJu1trc1ybpumUh1BcZVQ",
+          secretkey: "bG9YRJUUJ4nHET6PjG8mUfJ92VSFp4rraZRfwFMv5_E",
+        },
+        // 2. 외국인 순매수 상위 (ka10065 - orgn_tp: 9000)
+        foreign: {
+          grant_type: "client_credentials",
+          appkey: "SHFjSghGFFMcXTIZ3zGWXWHD5vWmQeVzLfZNBhrkz6g",
+          secretkey: "8NLtoqQY4jBWUOIkxB-m8qsQpz4bTTUyKva_-4iIenc",
+        },
+        // 3. 기관 순매수 상위 (ka10065 - orgn_tp: 9999)
+        institution: {
+          grant_type: "client_credentials",
+          appkey: "lNpuUCkQm8Sn_je8vBBJB3m0F7xkl9gIFOLhvoNqZFg",
+          secretkey: "xR7FF_MhhaR1QRxQK6zjVEaEySF1-JxZZcjrwUsXJkI",
+        },
+        // 4. 당일 거래량 상위 (ka10030) 및 종목 일봉 차트 (ka10081)
+        volume: {
+          grant_type: "client_credentials",
+          appkey: "9mwHnd_-SiTTLjr7y-tRwGT7Wre5ZAaMzAEg7dEpVT4",
+          secretkey: "UvkdjoU9UQzcAPbkQJ-0tKGbRAa5bwmoAPgL07I3GUU",
+        },
+      };
+
+      // 역할(role)별 토큰 캐시
+      const tokenCacheByRole = {
+        program: null,
+        foreign: null,
+        institution: null,
+        volume: null,
+      };
+
+      // 각 테이블의 파싱된 데이터 및 체크 상태 저장소
+      const rankTableStore = new Map();
+      const checkedRankKeys = new Set();
+
+      // ================= 1. ka90005 프로그램매매추이 파라미터 =================
+      const progTrendKospiAmt = {
+        date: "20261231",
+        amt_qty_tp: "1",
+        mrkt_tp: "P00101",
+        min_tic_tp: "1",
+        stex_tp: "1",
+      };
+      const progTrendKosdaqAmt = {
+        date: "20261231",
+        amt_qty_tp: "1",
+        mrkt_tp: "P10102",
+        min_tic_tp: "1",
+        stex_tp: "1",
+      };
+      const progTrendKospiQty = {
+        date: "20261231",
+        amt_qty_tp: "2",
+        mrkt_tp: "P00101",
+        min_tic_tp: "1",
+        stex_tp: "1",
+      };
+      const progTrendKosdaqQty = {
+        date: "20261231",
+        amt_qty_tp: "2",
+        mrkt_tp: "P10102",
+        min_tic_tp: "1",
+        stex_tp: "1",
+      };
+
+      // ================= 2. ka90003 프로그램순매수상위 파라미터 =================
+      const progRankKospiAmt = {
+        trde_upper_tp: "2",
+        amt_qty_tp: "1",
+        mrkt_tp: "P00101",
+        stex_tp: "3",
+      };
+      const progRankKospiQty = {
+        trde_upper_tp: "2",
+        amt_qty_tp: "2",
+        mrkt_tp: "P00101",
+        stex_tp: "3",
+      };
+      const progRankKosdaqAmt = {
+        trde_upper_tp: "2",
+        amt_qty_tp: "1",
+        mrkt_tp: "P10102",
+        stex_tp: "3",
+      };
+      const progRankKosdaqQty = {
+        trde_upper_tp: "2",
+        amt_qty_tp: "2",
+        mrkt_tp: "P10102",
+        stex_tp: "3",
+      };
+
+      // ================= 3. ka10065 장중투자자별매매상위 파라미터 =================
+      const forRankKospiAmt = {
+        amt_qty_tp: "1",
+        mrkt_tp: "001",
+        orgn_tp: "9000",
+        trde_tp: "1",
+      };
+      const forRankKospiQty = {
+        amt_qty_tp: "2",
+        mrkt_tp: "001",
+        orgn_tp: "9000",
+        trde_tp: "1",
+      };
+      const forRankKosdaqAmt = {
+        amt_qty_tp: "1",
+        mrkt_tp: "101",
+        orgn_tp: "9000",
+        trde_tp: "1",
+      };
+      const forRankKosdaqQty = {
+        amt_qty_tp: "2",
+        mrkt_tp: "101",
+        orgn_tp: "9000",
+        trde_tp: "1",
+      };
+
+      const orgRankKospiAmt = {
+        amt_qty_tp: "1",
+        mrkt_tp: "001",
+        orgn_tp: "9999",
+        trde_tp: "1",
+      };
+      const orgRankKospiQty = {
+        amt_qty_tp: "2",
+        mrkt_tp: "001",
+        orgn_tp: "9999",
+        trde_tp: "1",
+      };
+      const orgRankKosdaqAmt = {
+        amt_qty_tp: "1",
+        mrkt_tp: "101",
+        orgn_tp: "9999",
+        trde_tp: "1",
+      };
+      const orgRankKosdaqQty = {
+        amt_qty_tp: "2",
+        mrkt_tp: "101",
+        orgn_tp: "9999",
+        trde_tp: "1",
+      };
+
+      // ================= 4. ka10030 당일거래량상위 파라미터 =================
+      const volRankKospiAmt = {
+        mrkt_tp: "001",
+        sort_tp: "3",
+        mang_stk_incls: "16",
+        crd_tp: "0",
+        trde_qty_tp: "0",
+        pric_tp: "0",
+        trde_prica_tp: "0",
+        mrkt_open_tp: "0",
+        stex_tp: "3",
+      };
+      const volRankKospiQty = {
+        mrkt_tp: "001",
+        sort_tp: "1",
+        mang_stk_incls: "16",
+        crd_tp: "0",
+        trde_qty_tp: "0",
+        pric_tp: "0",
+        trde_prica_tp: "0",
+        mrkt_open_tp: "0",
+        stex_tp: "3",
+      };
+      const volRankKosdaqAmt = {
+        mrkt_tp: "101",
+        sort_tp: "3",
+        mang_stk_incls: "16",
+        crd_tp: "0",
+        trde_qty_tp: "0",
+        pric_tp: "0",
+        trde_prica_tp: "0",
+        mrkt_open_tp: "0",
+        stex_tp: "3",
+      };
+      const volRankKosdaqQty = {
+        mrkt_tp: "101",
+        sort_tp: "1",
+        mang_stk_incls: "16",
+        crd_tp: "0",
+        trde_qty_tp: "0",
+        pric_tp: "0",
+        trde_prica_tp: "0",
+        mrkt_open_tp: "0",
+        stex_tp: "3",
+      };
 
       const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-      function getOffsetDateStr(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() - offsetDays);
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${year}${month}${day}`;
-      }
+      // 역할별(program / foreign / institution / volume) 토큰 발급 및 캐싱
+      async function fetchTokenByRole(role) {
+        if (tokenCacheByRole[role]) return tokenCacheByRole[role];
+        const params = ACCESS_CONFIGS[role];
+        if (!params) throw new Error(`알 수 없는 키 역할: ${role}`);
 
-      function toSafeInt(val) {
-        if (val === undefined || val === null) return 0;
-        const cleanStr = String(val).replace(/[^0-9-]/g, "");
-        const parsed = parseInt(cleanStr, 10);
-        return isNaN(parsed) ? 0 : parsed;
-      }
-
-      function log(msg, type = "info") {
-        const logArea = document.getElementById("logArea");
-        const entry = document.createElement("div");
-        const now = new Date().toLocaleTimeString();
-
-        let color = "text-slate-300";
-        if (type === "error") color = "text-red-400 font-semibold";
-        if (type === "success") color = "text-emerald-400 font-semibold";
-        if (type === "warn") color = "text-amber-400";
-
-        entry.className = color;
-        entry.innerHTML = `<span class="text-slate-600">[${now}]</span> ${msg}`;
-        logArea.appendChild(entry);
-        logArea.scrollTop = logArea.scrollHeight;
-        console.log(msg);
-      }
-
-      function resetLog() {
-        document.getElementById("logArea").innerHTML = "";
-      }
-
-      // 1. 접근 토큰 발급
-      async function fetchToken(authParams) {
-        const url = "https://mockapi.kiwoom.com/oauth2/token";
-        log("🔑 접근 토큰 발급 요청 중...");
-
-        const response = await fetch(url, {
+        const url = `${MOCK_HOST}/oauth2/token`;
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json;charset=UTF-8" },
-          body: JSON.stringify(authParams),
+          body: JSON.stringify(params),
         });
-
-        const resBody = await response.json();
-        const code = resBody.return_code;
-        if (
-          code !== undefined &&
-          code !== 0 &&
-          code !== "0" &&
-          code !== "0000"
-        ) {
+        if (!res.ok) throw new Error(`[${role}] 토큰 발급 에러: ${res.status}`);
+        const data = await res.json();
+        const token = data.token || data.access_token;
+        if (!token) {
           throw new Error(
-            resBody.return_msg || resBody.msg || "토큰 발급 실패",
+            `[${role}] 토큰 응답 비어있음 (${data.return_msg || "확인필요"})`,
           );
         }
-
-        const token = resBody.access_token || resBody.token;
-        if (!token) throw new Error("응답에 Access Token이 없습니다.");
-        log(" -> 토큰 발급 성공!", "success");
+        tokenCacheByRole[role] = token;
         return token;
       }
 
-      // 공통 키움 TR 요청 래퍼 함수
-      async function callKiwoomApi(
+      async function fetchProgramData(token, params) {
+        const url = `${MOCK_HOST}/api/dostk/stkinfo`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8",
+            authorization: `Bearer ${token}`,
+            "api-id": "ka90003",
+            "cont-yn": "N",
+            "next-key": "",
+          },
+          body: JSON.stringify(params),
+        });
+        if (!res.ok) {
+          if (res.status === 401) tokenCacheByRole.program = null;
+          throw new Error(`프로그램 통신 에러: ${res.status}`);
+        }
+        const data = await res.json();
+        return data.prm_netprps_upper_50 || [];
+      }
+
+      async function fetchInvestorUpperData(token, params, role) {
+        const url = `${MOCK_HOST}/api/dostk/rkinfo`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8",
+            authorization: `Bearer ${token}`,
+            "api-id": "ka10065",
+            "cont-yn": "N",
+            "next-key": "",
+          },
+          body: JSON.stringify(params),
+        });
+        if (!res.ok) {
+          if (res.status === 401 && role) tokenCacheByRole[role] = null;
+          throw new Error(`투자자 상위 통신 에러: ${res.status}`);
+        }
+        const data = await res.json();
+        return data.opmr_invsr_trde_upper || [];
+      }
+
+      async function fetchTopVolumeData(token, params) {
+        const url = `${MOCK_HOST}/api/dostk/rkinfo`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8",
+            authorization: `Bearer ${token}`,
+            "api-id": "ka10030",
+            "cont-yn": "N",
+            "next-key": "",
+          },
+          body: JSON.stringify(params),
+        });
+        if (!res.ok) {
+          if (res.status === 401) tokenCacheByRole.volume = null;
+          throw new Error(`거래량상위 통신 에러: ${res.status}`);
+        }
+        const data = await res.json();
+        return data.tdy_trde_qty_upper || [];
+      }
+
+      async function fetchMarketData(token, params) {
+        const url = `${MOCK_HOST}/api/dostk/chart`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json;charset=UTF-8",
+            authorization: `Bearer ${token}`,
+            "api-id": "ka10081",
+            "cont-yn": "N",
+            "next-key": "",
+          },
+          body: JSON.stringify(params),
+        });
+        if (!res.ok) {
+          if (res.status === 401) tokenCacheByRole.volume = null;
+          throw new Error(`일봉 차트 통신 에러: ${res.status}`);
+        }
+        const data = await res.json();
+        return data.stk_dt_pole_chart_qry || [];
+      }
+      async function fetchProgramMarketTrendPage(
         token,
-        endpoint,
-        apiId,
-        data,
+        params,
         contYn = "N",
         nextKey = "",
+        role = "program",
       ) {
-        const url = `https://mockapi.kiwoom.com${endpoint}`;
+        const url = `${MOCK_HOST}/api/dostk/mrkcond`;
         const response = await fetch(url, {
           method: "POST",
           headers: {
@@ -183,418 +1077,1096 @@
             authorization: `Bearer ${token}`,
             "cont-yn": contYn,
             "next-key": nextKey,
-            "api-id": apiId,
+            "api-id": "ka90005",
           },
-          body: JSON.stringify(data),
+          body: JSON.stringify(params),
         });
 
-        const resContYn =
-          response.headers.get("cont-yn") ||
-          response.headers.get("Cont-Yn") ||
-          "N";
-        const resNextKey =
-          response.headers.get("next-key") ||
-          response.headers.get("Next-Key") ||
-          "";
-        const resBody = await response.json();
-
-        return { body: resBody, contYn: resContYn, nextKey: resNextKey };
-      }
-
-      // 1. 당일대차거래상위 수집 (ka90012)
-      async function collectSlbData(token, mrktTpCode, mrktLabel, searchDate) {
-        let list = [];
-        let contYn = "N",
-          nextKey = "";
-        while (true) {
-          await delay(1200);
-          const res = await callKiwoomApi(
-            token,
-            "/api/dostk/slb",
-            "ka90012",
-            { mrkt_tp: mrktTpCode, dt: searchDate },
-            contYn,
-            nextKey,
-          );
-          const pageList = res.body.dbrt_trde_prps || [];
-          list = list.concat(
-            pageList.map((item) => ({
-              ...item,
-              dt: item.dt || searchDate,
-              mrkt_tp: mrktLabel,
-            })),
-          );
-          contYn = res.contYn;
-          nextKey = res.nextKey;
-          if (contYn !== "Y" || !nextKey) break;
+        if (!response.ok) {
+          if (response.status === 401 && role) tokenCacheByRole[role] = null;
+          throw new Error(`시장 통신 에러: ${response.status}`);
         }
-        return list;
-      }
 
-      // 2. 당일거래량상위 수집 (ka10030)
-      async function collectVolumeData(token, mrktTpCode, mrktLabel) {
-        let list = [];
-        let contYn = "N",
-          nextKey = "";
-        const baseParams = {
-          mrkt_tp: mrktTpCode,
-          sort_tp: "1",
-          mang_stk_incls: "0",
-          crd_tp: "0",
-          trde_qty_tp: "0",
-          pric_tp: "0",
-          trde_prica_tp: "0",
-          mrkt_open_tp: "0",
-          stex_tp: "3",
+        return {
+          items: (await response.json()).prm_trde_trnsn || [],
+          contYn: response.headers.get("cont-yn") || "N",
+          nextKey: response.headers.get("next-key") || "",
         };
-        while (true) {
-          await delay(1200);
-          const res = await callKiwoomApi(
-            token,
-            "/api/dostk/rkinfo",
-            "ka10030",
-            baseParams,
-            contYn,
-            nextKey,
-          );
-          const pageList = res.body.tdy_trde_qty_upper || [];
-          list = list.concat(
-            pageList.map((item) => ({ ...item, mrkt_tp: mrktLabel })),
-          );
-          contYn = res.contYn;
-          nextKey = res.nextKey;
-          if (contYn !== "Y" || !nextKey) break;
-        }
-        return list;
       }
 
-      // 3. 당일투자자별매매 수집 (ka10066)
-      async function collectInvestorData(token, mrktTpCode, mrktLabel) {
-        let list = [];
-        let contYn = "N",
-          nextKey = "";
-        const baseParams = {
-          mrkt_tp: mrktTpCode,
-          amt_qty_tp: "2",
-          trde_tp: "0",
-          stex_tp: "3",
-        };
-        while (true) {
-          await delay(1200);
-          const res = await callKiwoomApi(
-            token,
-            "/api/dostk/mrkcond",
-            "ka10066",
-            baseParams,
-            contYn,
-            nextKey,
-          );
-          const pageList = res.body.opaf_invsr_trde || [];
-          list = list.concat(
-            pageList.map((item) => ({ ...item, mrkt_tp: mrktLabel })),
-          );
-          contYn = res.contYn;
-          nextKey = res.nextKey;
-          if (contYn !== "Y" || !nextKey) break;
-        }
-        return list;
-      }
-
-      // 4. 당일프로그램상위 수집 (ka90004)
-      async function collectProgramData(
+      async function fetchMarketTrendData(
         token,
-        mrktTpCode,
-        mrktLabel,
-        searchDate,
+        params,
+        targetStartTime = "080000",
+        maxPages = 15,
+        role = "program",
       ) {
-        let list = [];
-        let contYn = "N",
-          nextKey = "";
-        const baseParams = {
-          mrkt_tp: mrktTpCode,
-          stex_tp: "3",
-          dt: searchDate,
-        };
-        while (true) {
-          await delay(1200);
-          const res = await callKiwoomApi(
+        let allItems = [];
+        let contYn = "N";
+        let nextKey = "";
+
+        for (let page = 0; page < maxPages; page++) {
+          const result = await fetchProgramMarketTrendPage(
             token,
-            "/api/dostk/stkinfo",
-            "ka90004",
-            baseParams,
+            params,
             contYn,
             nextKey,
+            role,
           );
-          const pageList = res.body.stk_prm_trde_prst || [];
-          list = list.concat(
-            pageList.map((item) => ({
-              ...item,
-              dt: item.dt || searchDate,
-              mrkt_tp: mrktLabel,
-            })),
-          );
-          contYn = res.contYn;
-          nextKey = res.nextKey;
-          if (contYn !== "Y" || !nextKey) break;
-        }
-        return list;
-      }
+          if (result.items.length === 0) break;
 
-      // ==========================================
-      // 데이터 병합 및 단일 JSON 생성
-      // ==========================================
-      function mergeAndDownloadSingleJSON(
-        slbList,
-        volumeList,
-        investorList,
-        programList,
-        validDate,
-      ) {
-        log("\n📊 수집된 데이터 병합 처리 중...");
+          allItems = allItems.concat(result.items);
 
-        const mergedMap = new Map();
-
-        // 헬퍼: 종목 데이터 객체 가져오기 (없으면 초기화 생성)
-        function getOrCreateItem(stkCdKey, mrktTp) {
-          const cleanCdKey = String(stkCdKey || "").trim();
-          if (!cleanCdKey) return null;
-
-          if (!mergedMap.has(cleanCdKey)) {
-            mergedMap.set(cleanCdKey, {
-              dt: validDate,
-              mrkt_tp: mrktTp || "",
-              stk_cd: cleanCdKey, // Key 자체를 stk_cd로 유지
-              cur_prc: 0,
-              trde_qty: 0,
-              ind_invsr: 0,
-              frgnr_invsr: 0,
-              orgn: 0,
-              fnnc_invt: 0,
-              insrnc: 0,
-              invtrt: 0,
-              etc_fnnc: 0,
-              bank: 0,
-              penfnd_etc: 0,
-              samo_fund: 0,
-              natn: 0,
-              etc_corp: 0,
-              net_cntr_qty_slb: 0,
-              net_cntr_qty_pgm: 0,
-            });
-          }
-          const item = mergedMap.get(cleanCdKey);
-          if (!item.mrkt_tp && mrktTp) item.mrkt_tp = mrktTp;
-          return item;
-        }
-
-        // 1. 대차 데이터 병합 (★ 대차거래 종목코드에만 _AL 접미사 부여)
-        slbList.forEach((item) => {
-          const slbStkCd = item.stk_cd
-            ? `${String(item.stk_cd).trim()}_AL`
+          const times = result.items
+            .map((it) => String(it.cntr_tm || "").padStart(6, "0"))
+            .filter(Boolean);
+          const minTimeInPage = times.length
+            ? times.reduce((a, b) => (a < b ? a : b))
             : "";
-          const target = getOrCreateItem(slbStkCd, item.mrkt_tp);
-          if (target) {
-            const cntr = Math.abs(toSafeInt(item.dbrt_trde_cntrcnt));
-            const rpy = Math.abs(toSafeInt(item.dbrt_trde_rpy));
-            target.net_cntr_qty_slb = cntr - rpy;
+
+          if (
+            result.contYn === "Y" &&
+            result.nextKey &&
+            (!minTimeInPage || minTimeInPage > targetStartTime)
+          ) {
+            contYn = "Y";
+            nextKey = result.nextKey;
+            await delay(1000);
+          } else {
+            break;
           }
-        });
+        }
 
-        // 2. 거래량 데이터 병합 (순수 stk_cd 사용)
-        volumeList.forEach((item) => {
-          const target = getOrCreateItem(item.stk_cd, item.mrkt_tp);
-          if (target) {
-            target.cur_prc = Math.abs(toSafeInt(item.cur_prc));
-            target.trde_qty = Math.abs(toSafeInt(item.trde_qty));
+        const uniqueByTime = new Map();
+        for (const item of allItems) {
+          const t = String(item.cntr_tm || "").padStart(6, "0");
+          if (!t || t < targetStartTime) continue;
+          if (!uniqueByTime.has(t)) {
+            uniqueByTime.set(t, { ...item, cntr_tm: t });
           }
-        });
+        }
 
-        // 3. 투자자별 데이터 병합 (순수 stk_cd 사용)
-        investorList.forEach((item) => {
-          const target = getOrCreateItem(item.stk_cd, item.mrkt_tp);
-          if (target) {
-            target.ind_invsr = toSafeInt(item.ind_invsr);
-            target.frgnr_invsr = toSafeInt(item.frgnr_invsr);
-            target.orgn = toSafeInt(item.orgn);
-            target.fnnc_invt = toSafeInt(item.fnnc_invt);
-            target.insrnc = toSafeInt(item.insrnc);
-            target.invtrt = toSafeInt(item.invtrt);
-            target.etc_fnnc = toSafeInt(item.etc_fnnc);
-            target.bank = toSafeInt(item.bank);
-            target.penfnd_etc = toSafeInt(item.penfnd_etc);
-            target.samo_fund = toSafeInt(item.samo_fund);
-            target.natn = toSafeInt(item.natn);
-            target.etc_corp = toSafeInt(item.etc_corp);
-          }
-        });
-
-        // 4. 프로그램 데이터 병합 (순수 stk_cd 사용)
-        programList.forEach((item) => {
-          const target = getOrCreateItem(item.stk_cd, item.mrkt_tp);
-          if (target) {
-            let rawNetQty = item.net_cntr_qty ?? item.prm_netprps_qty;
-            if (rawNetQty === undefined || rawNetQty === null) {
-              rawNetQty =
-                toSafeInt(item.buy_cntr_qty) - toSafeInt(item.sel_cntr_qty);
-            }
-            target.net_cntr_qty_pgm = toSafeInt(rawNetQty);
-          }
-        });
-
-        // Map의 항목들을 배열로 추출
-        const resultArray = Array.from(mergedMap.values());
-
-        // JSON 문자열 생성 (보기 쉽게 들여쓰기 2칸 적용)
-        const jsonContent = JSON.stringify(resultArray, null, 2);
-        const blob = new Blob([jsonContent], {
-          type: "application/json;charset=utf-8;",
-        });
-        const fileName = `${validDate}_당일통합데이터.json`;
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-        link.href = url;
-        link.setAttribute("download", fileName);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        log(
-          ` -> 📄 단일 통합 JSON 파일 생성 성공: [${fileName}] (총 ${resultArray.length}건)`,
-          "success",
+        return Array.from(uniqueByTime.values()).sort((a, b) =>
+          a.cntr_tm.localeCompare(b.cntr_tm),
         );
       }
+      function parsePrice(value) {
+        if (!value) return 0;
+        let cleanValue = String(value).replace(/[^0-9.-]/g, "");
+        return parseFloat(cleanValue) || 0;
+      }
 
-      // ==========================================
-      // 워크플로우 통합 실행 함수
-      // ==========================================
-      async function executeUnifiedWorkflow() {
-        const btn = document.getElementById("runBtn");
-        const badge = document.getElementById("statusBadge");
+      function parseNetprps(value) {
+        if (!value) return 0;
+        let cleanValue = String(value)
+          .replace(/--/g, "-")
+          .replace(/\+/g, "")
+          .replace(/,/g, "");
+        return parseFloat(cleanValue) || 0;
+      }
 
-        btn.disabled = true;
-        btn.classList.add("opacity-50", "cursor-not-allowed");
-        badge.textContent = "처리 중";
-        badge.className =
-          "px-2 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300 font-medium";
+      function timeToSeconds(hhmmss) {
+        const s = String(hhmmss).padStart(6, "0");
+        const hh = parseInt(s.slice(0, 2), 10) || 0;
+        const mm = parseInt(s.slice(2, 4), 10) || 0;
+        const ss = parseInt(s.slice(4, 6), 10) || 0;
+        return hh * 3600 + mm * 60 + ss;
+      }
 
-        resetLog();
+      function formatChangeRate(currentPrice, prevClose) {
+        if (!prevClose || prevClose <= 0)
+          return { text: "-", cls: "rate-flat" };
+        const rate = ((currentPrice - prevClose) / prevClose) * 100;
+        const rounded = rate.toFixed(2);
+        if (rate > 0) return { text: `+${rounded}%`, cls: "rate-up" };
+        if (rate < 0) return { text: `${rounded}%`, cls: "rate-down" };
+        return { text: `0.00%`, cls: "rate-flat" };
+      }
+
+      function renderStockTitleWithRates(stkCd, stkNm, rawData) {
+        const titleEl = document.getElementById("analysis-title");
+        if (!titleEl) return;
+
+        if (!rawData || rawData.length === 0) {
+          titleEl.innerHTML = `${stkNm} (${stkCd})`;
+          return;
+        }
+
+        const sorted = [...rawData].sort((a, b) =>
+          String(b.dt || "").localeCompare(String(a.dt || "")),
+        );
+        const latest = sorted[0];
+
+        const openPrc = Math.abs(parsePrice(latest.open_pric));
+        const highPrc = Math.abs(parsePrice(latest.high_pric));
+        const lowPrc = Math.abs(parsePrice(latest.low_pric));
+        const closePrc = Math.abs(parsePrice(latest.cur_prc));
+
+        let prevClose = 0;
+        if (sorted.length > 1) {
+          prevClose = Math.abs(parsePrice(sorted[1].cur_prc));
+        } else if (latest.pred_pre !== undefined) {
+          const diff = parseNetprps(latest.pred_pre);
+          prevClose = closePrc - diff;
+        }
+
+        const openRate = formatChangeRate(openPrc, prevClose);
+        const highRate = formatChangeRate(highPrc, prevClose);
+        const lowRate = formatChangeRate(lowPrc, prevClose);
+        const closeRate = formatChangeRate(closePrc, prevClose);
+
+        titleEl.innerHTML = `
+          <span>${stkNm} (${stkCd})</span>
+          <span class="stock-rate-summary">
+            시 <span class="${openRate.cls}">${openRate.text}</span> ·
+            고 <span class="${highRate.cls}">${highRate.text}</span> ·
+            저 <span class="${lowRate.cls}">${lowRate.text}</span> ·
+            종 <span class="${closeRate.cls}">${closeRate.text}</span>
+          </span>
+        `;
+      }
+
+      function drawCandleChart(canvas, rawData) {
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+
+        if (!rawData || rawData.length === 0) return;
+
+        let parsedData = rawData
+          .map((item) => ({
+            date: item.dt || "",
+            open: Math.abs(parsePrice(item.open_pric)),
+            high: Math.abs(parsePrice(item.high_pric)),
+            low: Math.abs(parsePrice(item.low_pric)),
+            close: Math.abs(parsePrice(item.cur_prc)),
+          }))
+          .filter((d) => d.date !== "");
+
+        let chartData = parsedData.slice(0, 60);
+        chartData.sort((a, b) => a.date.localeCompare(b.date));
+
+        const paddingY = 8;
+        const paddingX = 10;
+
+        const highs = chartData.map((d) => d.high);
+        const lows = chartData.map((d) => d.low);
+        const maxPrice = Math.max(...highs);
+        const minPrice = Math.min(...lows);
+        const priceRange = maxPrice - minPrice || 1;
+
+        const dataCount = chartData.length;
+        const availableWidth = width - paddingX * 2;
+        const xStep =
+          dataCount > 1 ? availableWidth / (dataCount - 1) : availableWidth;
+        const candleWidth = Math.max(2, (availableWidth / dataCount) * 0.65);
+
+        function getCanvasY(price) {
+          const usableHeight = height - paddingY * 2;
+          return (
+            height - paddingY - ((price - minPrice) / priceRange) * usableHeight
+          );
+        }
+
+        chartData.forEach((candle, index) => {
+          const x = paddingX + index * xStep;
+          const yOpen = getCanvasY(candle.open);
+          const yClose = getCanvasY(candle.close);
+          const yHigh = getCanvasY(candle.high);
+          const yLow = getCanvasY(candle.low);
+
+          let themeColor = "#7f8c8d";
+          if (candle.close > candle.open) themeColor = "#e17055";
+          else if (candle.close < candle.open) themeColor = "#0984e3";
+
+          ctx.strokeStyle = themeColor;
+          ctx.fillStyle = themeColor;
+          ctx.lineWidth = 1.0;
+
+          ctx.beginPath();
+          ctx.moveTo(x, yHigh);
+          ctx.lineTo(x, yLow);
+          ctx.stroke();
+
+          const bodyHeight = Math.abs(yClose - yOpen);
+          const bodyX = x - candleWidth / 2;
+          const bodyY = Math.min(yOpen, yClose);
+
+          if (bodyHeight === 0) {
+            ctx.beginPath();
+            ctx.moveTo(x - candleWidth / 2, bodyY);
+            ctx.lineTo(x + candleWidth / 2, bodyY);
+            ctx.stroke();
+          } else {
+            ctx.fillRect(bodyX, bodyY, candleWidth, bodyHeight);
+          }
+        });
+      }
+
+      function renderTwoSeriesChart(canvasId, msgId, seriesPoints) {
+        const canvas = document.getElementById(canvasId);
+        const msgDiv = document.getElementById(msgId);
+        if (!canvas) return;
+
+        if (!seriesPoints || seriesPoints.length === 0) {
+          if (msgDiv) {
+            msgDiv.style.display = "block";
+            msgDiv.className = "no-data";
+            msgDiv.innerText = "HHmm00 데이터가 없습니다.";
+          }
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+
+        if (msgDiv) msgDiv.style.display = "none";
+
+        const startHour = 8;
+        const endHour = 20;
+        const startSec = startHour * 3600;
+        const endSec = endHour * 3600;
+        const totalSecRange = endSec - startSec;
+
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+        const paddingY = 6;
+        const paddingX = 6;
+        const usableHeight = height - paddingY * 2;
+        const availableWidth = width - paddingX * 2;
+
+        const allValues = seriesPoints.flatMap((d) => [d.lineA, d.lineB]);
+        const maxVal = Math.max(...allValues, 0);
+        const minVal = Math.min(...allValues, 0);
+        const absRange = Math.max(Math.abs(maxVal), Math.abs(minVal), 1);
+
+        function getY(val) {
+          const midY = paddingY + usableHeight / 2;
+          return midY - (val / absRange) * (usableHeight / 2);
+        }
+
+        function getXBySec(sec) {
+          return paddingX + ((sec - startSec) / totalSecRange) * availableWidth;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 0.8;
+        const totalHours = endHour - startHour;
+        for (let i = 0; i <= totalHours; i++) {
+          const x = paddingX + (i / totalHours) * availableWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, paddingY);
+          ctx.lineTo(x, height - paddingY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        const zeroY = getY(0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = "#b2bec3";
+        ctx.lineWidth = 0.8;
+        ctx.moveTo(paddingX, zeroY);
+        ctx.lineTo(width - paddingX, zeroY);
+        ctx.stroke();
+        ctx.restore();
+
+        function drawSeries(getter, color) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.4;
+          ctx.lineJoin = "round";
+
+          seriesPoints.forEach((pt, idx) => {
+            const x = getXBySec(pt.sec);
+            const y = getY(getter(pt));
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawSeries((d) => d.lineB, "#0984e3");
+        drawSeries((d) => d.lineA, "#e17055");
+      }
+
+      function drawProgramLineChart(canvasId, msgId, rawData, mode = "amount") {
+        if (!rawData || rawData.length === 0) {
+          renderTwoSeriesChart(canvasId, msgId, []);
+          return;
+        }
+
+        const arbField =
+          mode === "quantity" ? "dfrt_trde_netprps_qty" : "dfrt_trde_netprps";
+        const nonArbField =
+          mode === "quantity"
+            ? "ndiffpro_trde_netprps_qty"
+            : "ndiffpro_trde_netprps";
+
+        const startSec = 8 * 3600;
+        const endSec = 20 * 3600;
+
+        const points = rawData
+          .map((item) => {
+            const t = String(item.cntr_tm || "").padStart(6, "0");
+            if (!t || !t.endsWith("00")) return null;
+            const sec = timeToSeconds(t);
+            if (sec < startSec || sec > endSec) return null;
+            return {
+              time: t,
+              sec,
+              lineA: parseNetprps(item[arbField]),
+              lineB: parseNetprps(item[nonArbField]),
+            };
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.sec - b.sec);
+
+        renderTwoSeriesChart(canvasId, msgId, points);
+      }
+
+      async function loadStockAnalysis(stkCd, stkNm) {
+        const msgEl = document.getElementById("stock-msg");
+        const titleEl = document.getElementById("analysis-title");
+        const canvas = document.getElementById("stock-chart");
+
+        msgEl.style.display = "block";
+        msgEl.className = "chart-loading";
+        msgEl.innerText = `[${stkNm}] 분석 중...`;
+
+        titleEl.innerText = `${stkNm} (${stkCd})`;
 
         try {
-          const authParams = {
-            grant_type: "client_credentials",
-            appkey: "6C5DEgrFBmeUtnQ6dwYFazZ_Aa3Tdia3agcS6rTkmic",
-            secretkey: "xl5sKBl168QCieYJHAW7IgI-aefHGlD4txRCts-__CM",
+          // 4번 accessParams(volume) 토큰으로 일봉 차트 조회
+          const token = await fetchTokenByRole("volume");
+          const targetParams = {
+            stk_cd: stkCd,
+            base_dt: "20261128",
+            upd_stkpc_tp: "0",
           };
+          const stockData = await fetchMarketData(token, targetParams);
 
-          const token = await fetchToken(authParams);
-
-          let slbList = [];
-          let validDate = "";
-          const MAX_RETRIES = 10;
-
-          // 1. 유효 거래일 탐색 및 대차거래 수집
-          log("\n--- [1/4] 당일대차거래상위 탐색 및 수집 ---", "warn");
-          for (let offset = 0; offset < MAX_RETRIES; offset++) {
-            const searchDate = getOffsetDateStr(offset);
-            log(`🔍 [시도 ${offset + 1}] 거래일 탐색: ${searchDate}`);
-
-            const kospiSlb = await collectSlbData(
-              token,
-              "P00101",
-              "k",
-              searchDate,
-            );
-            const kosdaqSlb = await collectSlbData(
-              token,
-              "P10102",
-              "q",
-              searchDate,
-            );
-            const currentSlb = kospiSlb.concat(kosdaqSlb);
-
-            if (currentSlb.length > 0) {
-              slbList = currentSlb;
-              validDate = searchDate;
-              log(
-                ` -> 🎉 유효 거래일 발견 [${validDate}]: 대차 데이터 ${slbList.length}건`,
-                "success",
-              );
-              break;
-            } else {
-              log(
-                ` -> [${searchDate}] 데이터 0건 (휴일/장마감 전). 이전 날짜 탐색...`,
-                "warn",
-              );
-            }
-          }
-
-          if (!validDate || slbList.length === 0) {
-            throw new Error("최근 10일간 유효 거래 데이터를 찾을 수 없습니다.");
-          }
-
-          // 2. 당일거래량상위 수집
-          log("\n--- [2/4] 당일거래량상위 수집 ---", "warn");
-          const kospiVol = await collectVolumeData(token, "001", "k");
-          const kosdaqVol = await collectVolumeData(token, "101", "q");
-          const volumeList = kospiVol.concat(kosdaqVol);
-          log(` -> 거래량상위 수집 완료: 총 ${volumeList.length}건`, "success");
-
-          // 3. 당일투자자별매매 수집
-          log("\n--- [3/4] 당일투자자별매매 수집 ---", "warn");
-          const kospiInv = await collectInvestorData(token, "001", "k");
-          const kosdaqInv = await collectInvestorData(token, "101", "q");
-          const investorList = kospiInv.concat(kosdaqInv);
-          log(
-            ` -> 투자자별매매 수집 완료: 총 ${investorList.length}건`,
-            "success",
-          );
-
-          // 4. 당일프로그램상위 수집
-          log("\n--- [4/4] 당일프로그램상위 수집 ---", "warn");
-          const kospiPgm = await collectProgramData(
-            token,
-            "P00101",
-            "k",
-            validDate,
-          );
-          const kosdaqPgm = await collectProgramData(
-            token,
-            "P10102",
-            "q",
-            validDate,
-          );
-          const programList = kospiPgm.concat(kosdaqPgm);
-          log(
-            ` -> 프로그램상위 수집 완료: 총 ${programList.length}건`,
-            "success",
-          );
-
-          // 5. 단일 JSON으로 통합 병합 및 저장
-          log("\n--- [5/5] 단일 JSON 병합 및 저장 ---", "warn");
-          mergeAndDownloadSingleJSON(
-            slbList,
-            volumeList,
-            investorList,
-            programList,
-            validDate,
-          );
-
-          badge.textContent = "완료";
-          badge.className =
-            "px-2 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 font-medium";
-          log("\n✨ 단일 통합 JSON 파일 다운로드가 완료되었습니다!", "success");
+          msgEl.style.display = "none";
+          renderStockTitleWithRates(stkCd, stkNm, stockData);
+          drawCandleChart(canvas, stockData);
         } catch (err) {
-          log(`오류가 발생했습니다: ${err.message}`, "error");
-          badge.textContent = "오류";
-          badge.className =
-            "px-2 py-0.5 text-[10px] rounded bg-red-500/20 text-red-300 font-medium";
-        } finally {
-          btn.disabled = false;
-          btn.classList.remove("opacity-50", "cursor-not-allowed");
+          msgEl.className = "error";
+          msgEl.innerText = `로드 실패: ${err.message}`;
+          console.error(err);
         }
       }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // 1. 프로그램 순매수 상위 (ka90003)
+      function buildProgramTableModel(
+        rankKey,
+        label,
+        rawData,
+        mode = "amount",
+      ) {
+        const col3Header = mode === "amount" ? "대금(억)" : "거래량(주)";
+        const columns = [
+          { header: "등락", align: "center" },
+          { header: col3Header, align: "right" },
+        ];
+        const rowsByName = new Map();
+
+        const positiveData = (rawData || []).filter(
+          (item) => item.flu_rt && String(item.flu_rt).trim().includes("+"),
+        );
+
+        const bodyHtml = positiveData
+          .map((item) => {
+            const name = String(item.stk_nm || "").trim();
+            const code = String(item.stk_cd || "").trim();
+            let displayFluRt = String(item.flu_rt).trim();
+            if (!displayFluRt.includes("%")) displayFluRt += "%";
+
+            const accQty = parseFloat(item.acc_trde_qty) || 0;
+            const curPrc = Math.abs(parsePrice(item.cur_prc));
+            const thirdColVal =
+              mode === "amount"
+                ? Math.round((curPrc * accQty) / 100000000).toLocaleString()
+                : Math.round(accQty).toLocaleString();
+
+            const cell0Html = `<span style="color: #d63031; font-weight: bold;">${escapeHtml(displayFluRt)}</span>`;
+            const cell1Html = `<span style="font-weight: 500;">${escapeHtml(thirdColVal)}</span>`;
+
+            if (name) {
+              rowsByName.set(name, {
+                code,
+                name,
+                cells: [cell0Html, cell1Html],
+              });
+            }
+
+            return `
+              <tr data-code="${escapeHtml(code)}" data-name="${escapeHtml(name)}">
+                <td><strong>${escapeHtml(name || "-")}</strong></td>
+                <td style="color: #d63031; font-weight: bold; text-align: center;">${escapeHtml(displayFluRt)}</td>
+                <td style="text-align: right; padding-right: 4px; font-weight: 500;">${escapeHtml(thirdColVal)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        rankTableStore.set(rankKey, { label, columns, rowsByName });
+
+        if (!positiveData.length) {
+          return `<div class="table-empty">상승 종목 없음.</div>`;
+        }
+
+        return `
+          <div class="table-wrapper">
+            <table class="rank-table rank-table-3">
+              <thead>
+                <tr>
+                  <th>종목명</th>
+                  <th style="text-align: center;">등락</th>
+                  <th style="text-align: right; padding-right: 4px;">${escapeHtml(col3Header)}</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // 2. 장중 투자자별 매매상위 (ka10065)
+      function buildInvestorTableModel(
+        rankKey,
+        label,
+        rawData,
+        unitLabel = "백만원",
+      ) {
+        const h1 = `순매수(${unitLabel})`;
+        const h2 = `매수(${unitLabel})`;
+        const columns = [
+          { header: h1, align: "center" },
+          { header: h2, align: "right" },
+        ];
+        const rowsByName = new Map();
+
+        const list = rawData || [];
+        const bodyHtml = list
+          .map((item) => {
+            const name = String(item.stk_nm || "").trim();
+            const code = String(item.stk_cd || "").trim();
+            const netVal = parseNetprps(item.netslmt);
+            const buyVal = parseNetprps(item.buy_qty);
+            const netColor =
+              netVal > 0 ? "#d63031" : netVal < 0 ? "#0984e3" : "#555";
+            const netPrefix = netVal > 0 ? "+" : "";
+            const netText = `${netPrefix}${Math.round(netVal).toLocaleString()}`;
+            const buyText = Math.round(buyVal).toLocaleString();
+
+            const cell0Html = `<span style="color: ${netColor}; font-weight: bold;">${escapeHtml(netText)}</span>`;
+            const cell1Html = `<span style="font-weight: 500;">${escapeHtml(buyText)}</span>`;
+
+            if (name) {
+              rowsByName.set(name, {
+                code,
+                name,
+                cells: [cell0Html, cell1Html],
+              });
+            }
+
+            return `
+              <tr data-code="${escapeHtml(code)}" data-name="${escapeHtml(name)}">
+                <td><strong>${escapeHtml(name || "-")}</strong></td>
+                <td style="color: ${netColor}; font-weight: bold; text-align: center;">${escapeHtml(netText)}</td>
+                <td style="text-align: right; padding-right: 4px; font-weight: 500;">${escapeHtml(buyText)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        rankTableStore.set(rankKey, { label, columns, rowsByName });
+
+        if (!list.length) {
+          return `<div class="table-empty">조회 데이터 없음.</div>`;
+        }
+
+        return `
+          <div class="table-wrapper">
+            <table class="rank-table rank-table-3">
+              <thead>
+                <tr>
+                  <th>종목명</th>
+                  <th style="text-align: center;">${escapeHtml(h1)}</th>
+                  <th style="text-align: right; padding-right: 4px;">${escapeHtml(h2)}</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // 3. 당일거래량상위 (ka10030)
+      function buildVolumeRankTableModel(rankKey, label, rawData) {
+        const columns = [
+          { header: "등락률", align: "center" },
+          { header: "거래량(주)", align: "right" },
+          { header: "대금(백만)", align: "right" },
+        ];
+        const rowsByName = new Map();
+
+        const list = rawData || [];
+        const bodyHtml = list
+          .map((item) => {
+            const name = String(item.stk_nm || "").trim();
+            const code = String(item.stk_cd || "").trim();
+            const rawFlu = String(item.flu_rt || "").trim();
+            const numFlu = parseNetprps(rawFlu);
+            const rateColor =
+              numFlu > 0 ? "#d63031" : numFlu < 0 ? "#0984e3" : "#555";
+            const displayFlu = rawFlu
+              ? rawFlu.includes("%")
+                ? rawFlu
+                : `${rawFlu}%`
+              : "-";
+            const trdeQty = Math.round(parseNetprps(item.trde_qty));
+            const trdeAmt = Math.round(parseNetprps(item.trde_amt));
+
+            const cell0Html = `<span style="color: ${rateColor}; font-weight: bold;">${escapeHtml(displayFlu)}</span>`;
+            const cell1Html = `<span>${escapeHtml(trdeQty.toLocaleString())}</span>`;
+            const cell2Html = `<span style="font-weight: 500;">${escapeHtml(trdeAmt.toLocaleString())}</span>`;
+
+            if (name) {
+              rowsByName.set(name, {
+                code,
+                name,
+                cells: [cell0Html, cell1Html, cell2Html],
+              });
+            }
+
+            return `
+              <tr data-code="${escapeHtml(code)}" data-name="${escapeHtml(name)}">
+                <td><strong>${escapeHtml(name || "-")}</strong></td>
+                <td style="color: ${rateColor}; font-weight: bold; text-align: center;">${escapeHtml(displayFlu)}</td>
+                <td style="text-align: right;">${escapeHtml(trdeQty.toLocaleString())}</td>
+                <td style="text-align: right; padding-right: 4px; font-weight: 500;">${escapeHtml(trdeAmt.toLocaleString())}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        rankTableStore.set(rankKey, { label, columns, rowsByName });
+
+        if (!list.length) {
+          return `<div class="table-empty">조회 데이터 없음.</div>`;
+        }
+
+        return `
+          <div class="table-wrapper">
+            <table class="rank-table rank-table-4">
+              <thead>
+                <tr>
+                  <th>종목명</th>
+                  <th style="text-align: center;">등락률</th>
+                  <th style="text-align: right;">거래량(주)</th>
+                  <th style="text-align: right; padding-right: 4px;">대금(백만)</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // 체크된 테이블들의 stk_nm 교집합 + 각 테이블 열 합집합 테이블 재구성
+      function rebuildIntersectionUnionTable() {
+        const outEl = document.getElementById("intersection-union-output");
+        const metaEl = document.getElementById("union-meta-info");
+        if (!outEl || !metaEl) return;
+
+        const selectedKeys = Array.from(checkedRankKeys).filter((k) =>
+          rankTableStore.has(k),
+        );
+
+        if (selectedKeys.length === 0) {
+          metaEl.innerText = "체크된 테이블 없음";
+          outEl.innerHTML = `<div class="table-empty">각 순위 테이블의 체크박스를 선택하면 공통 종목(stk_nm)과 각 테이블의 열이 합집합으로 표시됩니다.</div>`;
+          return;
+        }
+
+        const selectedModels = selectedKeys.map((k) => rankTableStore.get(k));
+        const nameSets = selectedModels.map(
+          (m) => new Set(m.rowsByName.keys()),
+        );
+
+        const baseNames = Array.from(nameSets[0]);
+        const commonNames = baseNames.filter((nm) =>
+          nameSets.slice(1).every((s) => s.has(nm)),
+        );
+
+        const mergedCols = [];
+        selectedModels.forEach((m, tIdx) => {
+          m.columns.forEach((col, cIdx) => {
+            mergedCols.push({
+              tIdx,
+              cIdx,
+              label: `[${m.label}] ${col.header}`,
+              align: col.align,
+            });
+          });
+        });
+
+        metaEl.innerText = `선택 ${selectedModels.length}개 테이블 · 교집합 ${commonNames.length}종목 · 합집합 ${mergedCols.length}열`;
+
+        if (commonNames.length === 0) {
+          outEl.innerHTML = `<div class="table-empty">선택된 테이블 간 공통 종목(stk_nm)이 없습니다.</div>`;
+          return;
+        }
+
+        const thHtml = `
+          <tr>
+            <th>종목명(stk_nm)</th>
+            ${mergedCols.map((c) => `<th style="text-align:${c.align};">${escapeHtml(c.label)}</th>`).join("")}
+          </tr>
+        `;
+
+        const trHtml = commonNames
+          .map((nm) => {
+            const firstRow = selectedModels[0].rowsByName.get(nm);
+            const code = firstRow ? firstRow.code : "";
+            const tds = mergedCols
+              .map((c) => {
+                const rowObj = selectedModels[c.tIdx].rowsByName.get(nm);
+                const valHtml = rowObj ? rowObj.cells[c.cIdx] : "-";
+                return `<td style="text-align:${c.align};">${valHtml}</td>`;
+              })
+              .join("");
+
+            return `
+              <tr data-code="${escapeHtml(code)}" data-name="${escapeHtml(nm)}">
+                <td><strong>${escapeHtml(nm)}</strong></td>
+                ${tds}
+              </tr>
+            `;
+          })
+          .join("");
+
+        outEl.innerHTML = `
+          <div class="union-table-wrapper">
+            <table class="union-table">
+              <thead>${thHtml}</thead>
+              <tbody>${trHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      async function runChartTask(label, msgId, fn) {
+        const msgEl = document.getElementById(msgId);
+        if (msgEl) {
+          msgEl.style.display = "block";
+          msgEl.className = "chart-loading";
+          msgEl.innerText = "로딩 중...";
+        }
+        try {
+          await fn();
+        } catch (err) {
+          console.error(`${label} 실패:`, err);
+          if (msgEl) {
+            msgEl.style.display = "block";
+            msgEl.className = "error";
+            msgEl.innerText = `로드 실패: ${err.message}`;
+          }
+        }
+        await delay(1000);
+      }
+
+      // 버튼 클릭 시 실행되는 프로그램 차트 4종 동시 조회 (각 차트별 지정 토큰 사용)
+      async function loadAllProgramCharts() {
+        if (isLoadingProgramCharts) return;
+        isLoadingProgramCharts = true;
+
+        const btn = document.getElementById("btn-fetch-program-charts");
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "조회 중...";
+        }
+
+        try {
+          await Promise.all([
+            // 1. 코스피프로그램차트(금액) -> program 토큰
+            runChartTask(
+              "코스피프로그램차트(금액)",
+              "msg-kospi-prog-amt",
+              async () => {
+                const token = await fetchTokenByRole("program");
+                const data = await fetchMarketTrendData(
+                  token,
+                  progTrendKospiAmt,
+                  "080000",
+                  15,
+                  "program",
+                );
+                drawProgramLineChart(
+                  "canvas-kospi-prog-amt",
+                  "msg-kospi-prog-amt",
+                  data,
+                  "amount",
+                );
+              },
+            ),
+
+            // 2. 코스피프로그램차트(수량) -> foreign 토큰
+            runChartTask(
+              "코스피프로그램차트(수량)",
+              "msg-kospi-prog-qty",
+              async () => {
+                const token = await fetchTokenByRole("foreign");
+                const data = await fetchMarketTrendData(
+                  token,
+                  progTrendKospiQty,
+                  "080000",
+                  15,
+                  "foreign",
+                );
+                drawProgramLineChart(
+                  "canvas-kospi-prog-qty",
+                  "msg-kospi-prog-qty",
+                  data,
+                  "quantity",
+                );
+              },
+            ),
+
+            // 3. 코스닥프로그램차트(금액) -> institution 토큰
+            runChartTask(
+              "코스닥프로그램차트(금액)",
+              "msg-kosdaq-prog-amt",
+              async () => {
+                const token = await fetchTokenByRole("institution");
+                const data = await fetchMarketTrendData(
+                  token,
+                  progTrendKosdaqAmt,
+                  "080000",
+                  15,
+                  "institution",
+                );
+                drawProgramLineChart(
+                  "canvas-kosdaq-prog-amt",
+                  "msg-kosdaq-prog-amt",
+                  data,
+                  "amount",
+                );
+              },
+            ),
+
+            // 4. 코스닥프로그램차트(수량) -> volume 토큰
+            runChartTask(
+              "코스닥프로그램차트(수량)",
+              "msg-kosdaq-prog-qty",
+              async () => {
+                const token = await fetchTokenByRole("volume");
+                const data = await fetchMarketTrendData(
+                  token,
+                  progTrendKosdaqQty,
+                  "080000",
+                  15,
+                  "volume",
+                );
+                drawProgramLineChart(
+                  "canvas-kosdaq-prog-qty",
+                  "msg-kosdaq-prog-qty",
+                  data,
+                  "quantity",
+                );
+              },
+            ),
+          ]);
+        } catch (e) {
+          console.error("프로그램 차트 조회 실패:", e);
+        } finally {
+          isLoadingProgramCharts = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = "프로그램 차트 조회";
+          }
+        }
+      }
+
+      async function runRankTask(containerId, label, fetchFn, buildFn) {
+        const el = document.getElementById(containerId);
+        try {
+          const data = await fetchFn();
+          if (el) el.innerHTML = buildFn(containerId, label, data);
+          if (checkedRankKeys.has(containerId)) {
+            rebuildIntersectionUnionTable();
+          }
+          return data;
+        } catch (err) {
+          console.error(`${containerId} 실패:`, err);
+          if (el)
+            el.innerHTML = `<div class="error">조회 실패 (${err.message})</div>`;
+          return [];
+        } finally {
+          await delay(1000);
+        }
+      }
+
+      // [파이프라인 1] 1번 accessParams -> 프로그램 순매수 상위 (코스피/코스닥 × 금액/수량)
+      async function loadProgramRanks() {
+        try {
+          const token = await fetchTokenByRole("program");
+          const kpProgAmt = await runRankTask(
+            "kospi-prog-amt-rank",
+            "코스피 프로그램(대금)",
+            () => fetchProgramData(token, progRankKospiAmt),
+            (k, l, d) => buildProgramTableModel(k, l, d, "amount"),
+          );
+          await runRankTask(
+            "kospi-prog-qty-rank",
+            "코스피 프로그램(거래량)",
+            () => fetchProgramData(token, progRankKospiQty),
+            (k, l, d) => buildProgramTableModel(k, l, d, "quantity"),
+          );
+          const kdProgAmt = await runRankTask(
+            "kosdaq-prog-amt-rank",
+            "코스닥 프로그램(대금)",
+            () => fetchProgramData(token, progRankKosdaqAmt),
+            (k, l, d) => buildProgramTableModel(k, l, d, "amount"),
+          );
+          await runRankTask(
+            "kosdaq-prog-qty-rank",
+            "코스닥 프로그램(거래량)",
+            () => fetchProgramData(token, progRankKosdaqQty),
+            (k, l, d) => buildProgramTableModel(k, l, d, "quantity"),
+          );
+
+          const first = kpProgAmt[0] || kdProgAmt[0];
+          return first ? { code: first.stk_cd, name: first.stk_nm } : null;
+        } catch (err) {
+          [
+            "kospi-prog-amt-rank",
+            "kospi-prog-qty-rank",
+            "kosdaq-prog-amt-rank",
+            "kosdaq-prog-qty-rank",
+          ].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<div class="error">${err.message}</div>`;
+          });
+          return null;
+        }
+      }
+
+      // [파이프라인 2] 2번 accessParams -> 외국인 순매수 상위 (코스피/코스닥 × 금액/수량)
+      async function loadForeignRanks() {
+        try {
+          const token = await fetchTokenByRole("foreign");
+          await runRankTask(
+            "kospi-for-amt-rank",
+            "코스피 외국인(대금)",
+            () => fetchInvestorUpperData(token, forRankKospiAmt, "foreign"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "백만원"),
+          );
+          await runRankTask(
+            "kospi-for-qty-rank",
+            "코스피 외국인(수량)",
+            () => fetchInvestorUpperData(token, forRankKospiQty, "foreign"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "주"),
+          );
+          await runRankTask(
+            "kosdaq-for-amt-rank",
+            "코스닥 외국인(대금)",
+            () => fetchInvestorUpperData(token, forRankKosdaqAmt, "foreign"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "백만원"),
+          );
+          await runRankTask(
+            "kosdaq-for-qty-rank",
+            "코스닥 외국인(수량)",
+            () => fetchInvestorUpperData(token, forRankKosdaqQty, "foreign"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "주"),
+          );
+        } catch (err) {
+          [
+            "kospi-for-amt-rank",
+            "kospi-for-qty-rank",
+            "kosdaq-for-amt-rank",
+            "kosdaq-for-qty-rank",
+          ].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<div class="error">${err.message}</div>`;
+          });
+        }
+      }
+
+      // [파이프라인 3] 3번 accessParams -> 기관 순매수 상위 (코스피/코스닥 × 금액/수량)
+      async function loadInstitutionRanks() {
+        try {
+          const token = await fetchTokenByRole("institution");
+          await runRankTask(
+            "kospi-org-amt-rank",
+            "코스피 기관(대금)",
+            () => fetchInvestorUpperData(token, orgRankKospiAmt, "institution"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "백만원"),
+          );
+          await runRankTask(
+            "kospi-org-qty-rank",
+            "코스피 기관(수량)",
+            () => fetchInvestorUpperData(token, orgRankKospiQty, "institution"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "주"),
+          );
+          await runRankTask(
+            "kosdaq-org-amt-rank",
+            "코스닥 기관(대금)",
+            () =>
+              fetchInvestorUpperData(token, orgRankKosdaqAmt, "institution"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "백만원"),
+          );
+          await runRankTask(
+            "kosdaq-org-qty-rank",
+            "코스닥 기관(수량)",
+            () =>
+              fetchInvestorUpperData(token, orgRankKosdaqQty, "institution"),
+            (k, l, d) => buildInvestorTableModel(k, l, d, "주"),
+          );
+        } catch (err) {
+          [
+            "kospi-org-amt-rank",
+            "kospi-org-qty-rank",
+            "kosdaq-org-amt-rank",
+            "kosdaq-org-qty-rank",
+          ].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<div class="error">${err.message}</div>`;
+          });
+        }
+      }
+
+      // [파이프라인 4] 4번 accessParams -> 당일 거래량 상위 (코스피/코스닥 × 거래대금/거래량)
+      async function loadVolumeRanks() {
+        try {
+          const token = await fetchTokenByRole("volume");
+          const kpVolAmt = await runRankTask(
+            "kospi-vol-amt-rank",
+            "코스피 거래상위(대금)",
+            () => fetchTopVolumeData(token, volRankKospiAmt),
+            (k, l, d) => buildVolumeRankTableModel(k, l, d),
+          );
+          await runRankTask(
+            "kospi-vol-qty-rank",
+            "코스피 거래상위(거래량)",
+            () => fetchTopVolumeData(token, volRankKospiQty),
+            (k, l, d) => buildVolumeRankTableModel(k, l, d),
+          );
+          await runRankTask(
+            "kosdaq-vol-amt-rank",
+            "코스닥 거래상위(대금)",
+            () => fetchTopVolumeData(token, volRankKosdaqAmt),
+            (k, l, d) => buildVolumeRankTableModel(k, l, d),
+          );
+          await runRankTask(
+            "kosdaq-vol-qty-rank",
+            "코스닥 거래상위(거래량)",
+            () => fetchTopVolumeData(token, volRankKosdaqQty),
+            (k, l, d) => buildVolumeRankTableModel(k, l, d),
+          );
+
+          const first = kpVolAmt[0];
+          return first ? { code: first.stk_cd, name: first.stk_nm } : null;
+        } catch (err) {
+          [
+            "kospi-vol-amt-rank",
+            "kospi-vol-qty-rank",
+            "kosdaq-vol-amt-rank",
+            "kosdaq-vol-qty-rank",
+          ].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = `<div class="error">${err.message}</div>`;
+          });
+          return null;
+        }
+      }
+
+      // 4개 파이프라인 병렬 실행
+      async function updateListsOnly() {
+        const [progFirst, , , volFirst] = await Promise.all([
+          loadProgramRanks(),
+          loadForeignRanks(),
+          loadInstitutionRanks(),
+          loadVolumeRanks(),
+        ]);
+
+        const initialStock = progFirst || volFirst;
+        const currentTitle =
+          document.getElementById("analysis-title").innerText;
+        if (
+          currentTitle.includes("선택된 종목 없음") &&
+          initialStock &&
+          initialStock.code
+        ) {
+          loadStockAnalysis(initialStock.code, initialStock.name);
+          setTimeout(() => {
+            const firstRow = document.querySelector(
+              `tr[data-code="${initialStock.code}"]`,
+            );
+            if (firstRow) firstRow.classList.add("selected-row");
+          }, 300);
+        }
+      }
+
+      document.addEventListener("change", function (e) {
+        const cb = e.target.closest(".rank-checkbox");
+        if (!cb) return;
+
+        const key = cb.getAttribute("data-rank-key");
+        if (!key) return;
+
+        if (cb.checked) {
+          checkedRankKeys.add(key);
+        } else {
+          checkedRankKeys.delete(key);
+        }
+
+        rebuildIntersectionUnionTable();
+      });
+
+      document.addEventListener("click", function (e) {
+        if (e.target && e.target.id === "btn-fetch-program-charts") {
+          loadAllProgramCharts();
+          return;
+        }
+
+        const row = e.target.closest("tr[data-code]");
+        if (!row) return;
+
+        const code = row.getAttribute("data-code");
+        const name = row.getAttribute("data-name");
+
+        if (code) {
+          document
+            .querySelectorAll(".rank-table tbody tr, .union-table tbody tr")
+            .forEach((tr) => {
+              tr.classList.remove("selected-row");
+            });
+          row.classList.add("selected-row");
+          loadStockAnalysis(code, name);
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        updateListsOnly();
+      });
     </script>
   </body>
 </html>
