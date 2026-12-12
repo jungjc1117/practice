@@ -158,23 +158,42 @@
         justify-content: space-between;
         gap: 4px;
       }
-      .market-section > .section-sub-title:first-child {
-        margin-top: 2px;
+      .market-section > .section-sub-title:first-child,
+      .market-section > .rank-filter-box:first-child {
+        margin-top: 0;
       }
-      .section-sub-title label {
-        display: inline-flex;
+
+      /* 글자가 기입된 토글 선택 박스 (2행 4열 버튼용) */
+      .rank-filter-box {
+        display: flex;
         align-items: center;
-        gap: 4px;
-        cursor: pointer;
-        width: 100%;
-        justify-content: space-between;
-      }
-      .rank-checkbox {
-        width: 13px;
-        height: 13px;
-        cursor: pointer;
+        justify-content: center;
+        text-align: center;
+        padding: 6px 4px;
         margin: 0;
-        flex-shrink: 0;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background-color: #f8fafc;
+        color: #1e293b;
+        font-size: 0.88em;
+        font-weight: bold;
+        line-height: 1.25;
+        word-break: keep-all;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .rank-filter-box:hover {
+        background-color: #f1f5f9;
+        border-color: #94a3b8;
+      }
+      .rank-filter-box.is-selected {
+        background-color: #fbcfe8;
+        border-color: #db2777;
+        color: #9d174d;
       }
 
       .chart-box {
@@ -362,8 +381,11 @@
         padding: 6px;
         font-size: 0.9em;
       }
+
+      /* 코스피(2행 4열) / 코스닥(2행 4열) 좌우 배치 */
       .market-checkbox-flex-container {
         display: flex;
+        flex-direction: row;
         gap: 8px;
         width: 100%;
       }
@@ -376,6 +398,12 @@
         flex: 1;
         min-width: 0;
         margin-bottom: 4px;
+      }
+      .market-checkbox-flex-container .market-section {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        margin-bottom: 0;
       }
 
       .union-flex-container {
@@ -406,6 +434,16 @@
         }
         .market-section {
           width: 50%;
+        }
+        .market-checkbox-flex-container .market-section {
+          width: 50%;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 2px;
+        }
+        .market-checkbox-flex-container .rank-filter-box {
+          font-size: 0.75em;
+          padding: 4px 2px;
+          line-height: 1.15;
         }
         .program-charts-grid {
           grid-template-columns: 1fr;
@@ -544,188 +582,156 @@
       </div>
     </div>
 
-    <!-- 2. 체크박스 -->
+    <!-- 2. 선택 박스 (클릭 시 핑크색 토글) -->
     <div class="container">
       <div class="market-checkbox-flex-container">
-        <!-- ================= 코스피 체크박스 ================= -->
+        <!-- ================= 코스피 선택 박스 ================= -->
         <div class="market-section">
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 거래량상위 (거래대금순)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-vol-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-vol-amt-rank"
+          >
+            거래대금
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 거래량상위 (거래량순)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-vol-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-vol-qty-rank"
+          >
+            거래량
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 프로그램 순매수 상위 (거래대금)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-prog-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-prog-amt-rank"
+          >
+            프로그램(대금)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 프로그램 순매수 상위 (거래량)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-prog-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-prog-qty-rank"
+          >
+            프로그램(양)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 외국인 순매수 상위 (거래대금)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-for-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-for-amt-rank"
+          >
+            외국인(대금)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 외국인 순매수 상위 (거래량)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-for-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-for-qty-rank"
+          >
+            외국인(양)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 기관 순매수 상위 (거래대금)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-org-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-org-amt-rank"
+          >
+            기관(대금)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스피 기관 순매수 상위 (거래량)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kospi-org-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kospi-org-qty-rank"
+          >
+            기관(양)
           </div>
         </div>
 
-        <!-- ================= 코스닥 체크박스 ================= -->
+        <!-- ================= 코스닥 선택 박스 ================= -->
         <div class="market-section">
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 거래량상위 (거래대금순)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-vol-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-vol-amt-rank"
+          >
+            거래대금
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 거래량상위 (거래량순)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-vol-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-vol-qty-rank"
+          >
+            거래량
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 프로그램 순매수 상위 (거래대금)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-prog-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-prog-amt-rank"
+          >
+            프로그램(대금)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 프로그램 순매수 상위 (거래량)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-prog-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-prog-qty-rank"
+          >
+            프로그램(양)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 외국인 순매수 상위 (거래대금)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-for-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-for-amt-rank"
+          >
+            외국인(대금)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 외국인 순매수 상위 (거래량)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-for-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-for-qty-rank"
+          >
+            외국인(양)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 기관 순매수 상위 (거래대금)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-org-amt-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-org-amt-rank"
+          >
+            기관(대금)
           </div>
 
-          <div class="section-sub-title">
-            <label>
-              <span>코스닥 기관 순매수 상위 (거래량)</span>
-              <input
-                type="checkbox"
-                class="rank-checkbox"
-                data-rank-key="kosdaq-org-qty-rank"
-              />
-            </label>
+          <div
+            class="rank-filter-box"
+            role="button"
+            tabindex="0"
+            data-rank-key="kosdaq-org-qty-rank"
+          >
+            기관(양)
           </div>
         </div>
       </div>
@@ -739,13 +745,13 @@
           <div class="union-header">
             <span class="union-title">코스피 교집합 종목 (열 합집합)</span>
             <span class="union-meta" id="union-meta-kospi"
-              >체크된 테이블 없음</span
+              >선택된 항목 없음</span
             >
           </div>
           <div id="intersection-union-output-kospi">
             <div class="table-empty">
-              코스피 순위 테이블 체크박스를 선택하면 공통 종목(stk_nm)과 열
-              합집합이 표시됩니다.
+              코스피 항목 박스를 선택하면 공통 종목(stk_nm)과 열 합집합이
+              표시됩니다.
             </div>
           </div>
         </div>
@@ -755,13 +761,13 @@
           <div class="union-header">
             <span class="union-title">코스닥 교집합 종목 (열 합집합)</span>
             <span class="union-meta" id="union-meta-kosdaq"
-              >체크된 테이블 없음</span
+              >선택된 항목 없음</span
             >
           </div>
           <div id="intersection-union-output-kosdaq">
             <div class="table-empty">
-              코스닥 순위 테이블 체크박스를 선택하면 공통 종목(stk_nm)과 열
-              합집합이 표시됩니다.
+              코스닥 항목 박스를 선택하면 공통 종목(stk_nm)과 열 합집합이
+              표시됩니다.
             </div>
           </div>
         </div>
@@ -776,7 +782,7 @@
       <div class="charts-grid">
         <div class="chart-container-half">
           <div class="chart-header">
-            <span class="chart-sub-label">일봉 차트 (ka10081 · 월 구분선)</span>
+            <span class="chart-sub-label">일봉</span>
           </div>
           <div class="chart-wrapper stock-chart-wrapper">
             <canvas id="stock-chart" width="490" height="110"></canvas>
@@ -788,9 +794,7 @@
 
         <div class="chart-container-half">
           <div class="chart-header">
-            <span class="chart-sub-label"
-              >5분봉 차트 (ka10080 · 일자/09:00/15:30선)</span
-            >
+            <span class="chart-sub-label">5분봉</span>
           </div>
           <div class="chart-wrapper stock-chart-wrapper">
             <canvas id="minute-chart" width="490" height="110"></canvas>
@@ -999,7 +1003,7 @@
         volume: null,
       };
 
-      // 각 테이블의 파싱된 데이터 및 체크 상태 저장소
+      // 각 테이블의 파싱된 데이터 및 선택 상태 저장소
       const rankTableStore = new Map();
       const checkedRankKeys = new Set();
 
@@ -1500,7 +1504,7 @@
 
         if (!rawData || rawData.length === 0) return;
 
-        const chartType = options.chartType || "daily"; // "daily" | "minute"
+        const chartType = options.chartType || "daily";
         const maxCount =
           options.maxCount || (chartType === "minute" ? 120 : 60);
         const order = options.order || "asc";
@@ -1548,7 +1552,6 @@
 
         if (parsedData.length === 0) return;
 
-        // 최신 데이터부터 maxCount개 추출한 뒤 시간순 정렬
         parsedData.sort((a, b) => b.sortKey.localeCompare(a.sortKey));
         let chartData = parsedData.slice(0, maxCount);
         if (order === "asc") {
@@ -1593,7 +1596,6 @@
           );
         }
 
-        // 세로 기준선 그리기 (캔들 뒤쪽 배경선)
         if (chartType === "daily") {
           for (let i = 1; i < chartData.length; i++) {
             const prevYm = chartData[i - 1].yearMonth;
@@ -1616,11 +1618,8 @@
             const curr = chartData[i];
             const lineX = getCanvasX(i) - xStep / 2;
 
-            // 1) 날짜가 바뀌는 지점: 굵은 회색선
             const dateChanged =
               prev.minDate && curr.minDate && prev.minDate !== curr.minDate;
-
-            // 2) 09:00 / 15:30 회색선
             const crossed0900 = prev.hmNum < 900 && curr.hmNum >= 900;
             const crossed1530 = prev.hmNum < 1530 && curr.hmNum >= 1530;
 
@@ -1646,7 +1645,6 @@
           }
         }
 
-        // 캔들 그리기
         chartData.forEach((candle, index) => {
           const x = getCanvasX(index);
           const yOpen = getCanvasY(candle.open);
@@ -1681,7 +1679,6 @@
           }
         });
 
-        // 오른쪽 축 최고가 / 최저가 라벨 표시
         const axisX = width - paddingRight + 3;
         const maxY = getCanvasY(maxPrice);
         const minY = getCanvasY(minPrice);
@@ -1873,7 +1870,7 @@
 
           const minuteParams = {
             stk_cd: stkCd,
-            tic_scope: "10",
+            tic_scope: "5",
             upd_stkpc_tp: "1",
             base_dt: "20261231",
           };
@@ -2152,7 +2149,7 @@
         `;
       }
 
-      // 특정 시장(kospi- 또는 kosdaq-)의 체크된 테이블만 필터링해 교집합·열 합집합 렌더링
+      // 특정 시장(kospi- 또는 kosdaq-)의 선택된 박스만 필터링해 교집합·열 합집합 렌더링
       function renderMarketIntersectionUnion(
         marketPrefix,
         marketLabel,
@@ -2168,8 +2165,8 @@
         );
 
         if (selectedKeys.length === 0) {
-          metaEl.innerText = "체크된 테이블 없음";
-          outEl.innerHTML = `<div class="table-empty">${marketLabel} 순위 테이블 체크박스를 선택하면 공통 종목(stk_nm)과 열 합집합이 표시됩니다.</div>`;
+          metaEl.innerText = "선택된 항목 없음";
+          outEl.innerHTML = `<div class="table-empty">${marketLabel} 항목 박스를 선택하면 공통 종목(stk_nm)과 열 합집합이 표시됩니다.</div>`;
           return;
         }
 
@@ -2198,7 +2195,7 @@
         metaEl.innerText = `선택 ${selectedModels.length}개 · 교집합 ${commonNames.length}종목 · 합집합 ${mergedCols.length}열`;
 
         if (commonNames.length === 0) {
-          outEl.innerHTML = `<div class="table-empty">선택된 ${marketLabel} 테이블 간 공통 종목(stk_nm)이 없습니다.</div>`;
+          outEl.innerHTML = `<div class="table-empty">선택된 ${marketLabel} 항목 간 공통 종목(stk_nm)이 없습니다.</div>`;
           return;
         }
 
@@ -2259,6 +2256,22 @@
           "intersection-union-output-kosdaq",
           "union-meta-kosdaq",
         );
+      }
+
+      function toggleRankFilterBox(boxEl) {
+        if (!boxEl) return;
+        const key = boxEl.getAttribute("data-rank-key");
+        if (!key) return;
+
+        if (checkedRankKeys.has(key)) {
+          checkedRankKeys.delete(key);
+          boxEl.classList.remove("is-selected");
+        } else {
+          checkedRankKeys.add(key);
+          boxEl.classList.add("is-selected");
+        }
+
+        rebuildIntersectionUnionTable();
       }
 
       async function runChartTask(label, msgId, fn) {
@@ -2608,23 +2621,22 @@
         }
       }
 
-      document.addEventListener("change", function (e) {
-        const cb = e.target.closest(".rank-checkbox");
-        if (!cb) return;
-
-        const key = cb.getAttribute("data-rank-key");
-        if (!key) return;
-
-        if (cb.checked) {
-          checkedRankKeys.add(key);
-        } else {
-          checkedRankKeys.delete(key);
+      document.addEventListener("keydown", function (e) {
+        const box = e.target.closest(".rank-filter-box");
+        if (!box) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleRankFilterBox(box);
         }
-
-        rebuildIntersectionUnionTable();
       });
 
       document.addEventListener("click", function (e) {
+        const filterBox = e.target.closest(".rank-filter-box");
+        if (filterBox) {
+          toggleRankFilterBox(filterBox);
+          return;
+        }
+
         if (e.target && e.target.id === "btn-fetch-program-charts") {
           loadAllProgramCharts();
           return;
